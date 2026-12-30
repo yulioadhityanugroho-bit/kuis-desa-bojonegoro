@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#2a0a0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kuis Desa">
+<title>Kuis Desa Bojonegoro</title>
+<meta name="description" content="Kuis menebak kecamatan dari nama desa dan kelurahan di Kabupaten Bojonegoro.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700;900&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg1:#2a0a0e; --bg2:#12060a; --red:#d4141c; --red2:#8e0d14;
+  --gold:#f4c430; --gold2:#b8860b; --cream:#fff6dc; --ink:#2b1608;
+  --green:#14a85a; --card:rgba(255,246,220,.06); --line:rgba(244,196,48,.28);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;color:var(--cream);
+  background:radial-gradient(120% 80% at 50% 0%,#5a1018 0%,var(--bg1) 45%,var(--bg2) 100%);
+  user-select:none;
+}
+/* ---------- batik kawung background ---------- */
+.batik{position:fixed;inset:-60px;z-index:0;opacity:.13;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='none' stroke='%23f4c430' stroke-width='1.6'%3E%3Cellipse cx='40' cy='20' rx='9' ry='17'/%3E%3Cellipse cx='40' cy='60' rx='9' ry='17'/%3E%3Cellipse cx='20' cy='40' rx='17' ry='9'/%3E%3Cellipse cx='60' cy='40' rx='17' ry='9'/%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3Ccircle cx='0' cy='0' r='3'/%3E%3Ccircle cx='80' cy='0' r='3'/%3E%3Ccircle cx='0' cy='80' r='3'/%3E%3Ccircle cx='80' cy='80' r='3'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:80px 80px;animation:drift 60s linear infinite}
+@keyframes drift{to{transform:translate(80px,80px)}}
+.glow{position:fixed;width:120vw;height:120vw;left:-10vw;top:-70vw;border-radius:50%;z-index:0;
+  background:radial-gradient(circle,rgba(244,196,48,.22),transparent 60%);animation:breath 6s ease-in-out infinite}
+@keyframes breath{50%{opacity:.5;transform:scale(1.08)}}
+.particles{position:fixed;inset:0;z-index:0;pointer-events:none}
+.particles i{position:absolute;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 8px var(--gold);opacity:0;animation:rise linear infinite}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}10%{opacity:.9}100%{opacity:0;transform:translateY(-105vh) translateX(30px)}}
+
+/* ---------- layout ---------- */
+.app{position:relative;z-index:1;height:100%;max-width:520px;margin:0 auto;
+  padding:max(14px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.screen{display:none;flex:1;flex-direction:column;min-height:0;animation:fadeUp .5s cubic-bezier(.2,.8,.2,1)}
+.screen.on{display:flex}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* ---------- start ---------- */
+#start{justify-content:center;align-items:center;text-align:center;gap:10px}
+.logo-wrap{position:relative;width:170px;height:200px;margin-bottom:6px}
+.logo-wrap::before{content:"";position:absolute;inset:-26px;border-radius:50%;
+  background:conic-gradient(from 0deg,transparent,rgba(244,196,48,.55),transparent 40%,rgba(212,20,28,.5),transparent 75%);
+  filter:blur(14px);animation:spin 8s linear infinite}
+.logo-wrap img{position:relative;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6));
+  animation:float 4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-8px)}}
+.eyebrow{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1.title{font-family:'Cinzel Decorative',serif;font-size:34px;line-height:1.05;
+  background:linear-gradient(180deg,#fff3c4,var(--gold) 55%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent;
+  text-shadow:0 2px 30px rgba(244,196,48,.25)}
+.motto{font-size:12px;letter-spacing:2px;color:rgba(255,246,220,.6);font-style:italic}
+.rules{margin:14px 0 6px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+.rule{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 6px;font-size:11.5px;line-height:1.3;color:rgba(255,246,220,.85)}
+.rule b{display:block;font-size:20px;color:var(--gold);margin-bottom:2px}
+.best{font-size:13px;color:rgba(255,246,220,.7);min-height:18px}
+.btn{appearance:none;border:none;cursor:pointer;font-family:inherit;font-weight:800;font-size:17px;letter-spacing:.5px;
+  padding:16px 26px;border-radius:16px;color:var(--ink);width:100%;
+  background:linear-gradient(180deg,#ffe48a,var(--gold) 50%,#d9a116);
+  box-shadow:0 6px 0 #8a5a06,0 12px 28px rgba(244,196,48,.35);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a5a06,0 6px 14px rgba(244,196,48,.3)}
+.btn:disabled{filter:grayscale(.7) brightness(.7);cursor:default}
+.btn.ghost{background:transparent;color:var(--gold);border:1.5px solid var(--line);box-shadow:none;font-size:14px;padding:12px}
+.pulse{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 6px 0 #8a5a06,0 12px 40px rgba(244,196,48,.7)}}
+
+/* ---------- top bar ---------- */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.mini{display:flex;align-items:center;gap:8px}
+.mini img{width:30px;height:36px;object-fit:contain}
+.score{font-weight:800;font-size:13px;color:rgba(255,246,220,.7);line-height:1.1}
+.score b{display:block;font-size:22px;color:var(--gold)}
+.hearts{display:flex;gap:4px;font-size:24px}
+.hearts span{transition:transform .3s,filter .3s;filter:drop-shadow(0 0 6px rgba(212,20,28,.8))}
+.hearts span.lost{filter:grayscale(1) brightness(.4);transform:scale(.75)}
+.hearts span.pop{animation:heartpop .7s}
+@keyframes heartpop{30%{transform:scale(1.6) rotate(-15deg)}60%{transform:scale(.6) rotate(10deg)}}
+.icon-btn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--gold);font-size:18px;cursor:pointer}
+
+/* ---------- timer ---------- */
+.timer{position:relative;height:9px;border-radius:10px;background:rgba(255,246,220,.1);overflow:hidden;margin-bottom:12px}
+.timer i{position:absolute;inset:0;transform-origin:left;background:linear-gradient(90deg,var(--green),var(--gold),var(--red));
+  background-size:300% 100%;border-radius:10px}
+.tnum{text-align:right;font-size:12px;font-weight:700;color:rgba(255,246,220,.7);margin:-8px 0 6px}
+.tnum.hot{color:#ff6b6b;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.4}}
+
+/* ---------- question ---------- */
+.qcard{position:relative;background:linear-gradient(160deg,rgba(255,246,220,.12),rgba(255,246,220,.04));
+  border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-bottom:10px;overflow:hidden}
+.qcard::after{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;
+  background:radial-gradient(circle,rgba(244,196,48,.25),transparent 70%)}
+.qno{font-size:11.5px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:800;margin-bottom:8px}
+.qtext{font-size:19px;font-weight:700;line-height:1.35}
+.qtext em{font-style:normal;color:var(--gold)}
+.qhint{margin-top:6px;font-size:11.5px;color:rgba(255,246,220,.6)}
+.opts{display:flex;flex-direction:column;gap:7px;flex:1;min-height:0;overflow:auto;padding-bottom:4px}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 13px;border-radius:15px;cursor:pointer;
+  background:var(--card);border:1.5px solid rgba(255,246,220,.12);font-size:15.5px;font-weight:600;
+  transition:transform .15s,background .2s,border-color .2s;opacity:0;animation:optIn .45s cubic-bezier(.2,.8,.2,1) forwards}
+.opt:active{transform:scale(.98)}
+@keyframes optIn{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.opt .let{flex:none;width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:800;
+  background:rgba(244,196,48,.14);color:var(--gold);border:1px solid var(--line);transition:all .2s}
+.opt .chk{margin-left:auto;width:22px;height:22px;border-radius:7px;border:1.5px solid rgba(255,246,220,.35);
+  display:grid;place-items:center;font-size:14px;color:var(--ink);transition:all .2s}
+.opt.sel{background:rgba(244,196,48,.16);border-color:var(--gold)}
+.opt.sel .let{background:var(--gold);color:var(--ink)}
+.opt.sel .chk{background:var(--gold);border-color:var(--gold)}
+.opt.sel .chk::after{content:"✓"}
+.opt.good{background:rgba(20,168,90,.22);border-color:#2fd17c}
+.opt.good .let{background:#2fd17c;color:#062}
+.opt.bad{background:rgba(212,20,28,.25);border-color:#ff5a5f;opacity:1;animation:shake .4s}
+.opt.good,.opt.bad{opacity:1}
+.opt.bad .let{background:#ff5a5f;color:#fff}
+.opt.miss{border-style:dashed;border-color:#2fd17c}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+.actions{margin-top:8px}
+.feedback{text-align:center;font-weight:800;font-size:14px;min-height:20px;margin-bottom:6px}
+.feedback.ok{color:#5ff0a0}.feedback.no{color:#ff8a8d}
+
+/* flash overlay */
+.flash{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0}
+.flash.ok{background:radial-gradient(circle,rgba(47,209,124,.35),transparent 70%);animation:fl .7s}
+.flash.no{background:radial-gradient(circle,rgba(255,40,50,.4),transparent 70%);animation:fl .7s}
+@keyframes fl{20%{opacity:1}100%{opacity:0}}
+
+/* ---------- game over ---------- */
+#over{justify-content:flex-start;align-items:center;text-align:center;gap:8px;overflow:auto}
+#over .logo-wrap{width:110px;height:130px;margin-top:10px}
+.big{font-family:'Cinzel Decorative',serif;font-size:72px;line-height:1;color:var(--gold);text-shadow:0 0 30px rgba(244,196,48,.5)}
+.verdict{font-size:18px;font-weight:800}
+.newbest{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:800;letter-spacing:2px;
+  padding:4px 12px;border-radius:20px;animation:pulse2 1s ease-in-out infinite}
+@keyframes pulse2{50%{transform:scale(1.08)}}
+.review{width:100%;text-align:left;margin:10px 0 4px}
+.review h4{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.rv{background:var(--card);border:1px solid rgba(255,246,220,.1);border-radius:14px;padding:11px 13px;margin-bottom:8px;font-size:13.5px;line-height:1.45}
+.rv b{color:var(--cream)}
+.rv .ans{color:#5ff0a0}.rv .you{color:#ff8a8d}
+.over-actions{width:100%;display:flex;flex-direction:column;gap:10px;margin:8px 0 10px}
+canvas#confetti{position:fixed;inset:0;z-index:6;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#start{justify-content:safe center;overflow-y:auto}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.namebox{width:100%;display:flex;gap:8px;align-items:center;margin:4px 0 2px}
+.namebox label{font-size:12px;color:rgba(255,246,220,.7);white-space:nowrap}
+.namebox input{flex:1;font:inherit;font-size:16px;font-weight:700;color:var(--cream);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;outline:none;text-align:center}
+.namebox input:focus{border-color:var(--gold)}
+.board{width:100%;text-align:left}
+.board h4{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);margin:6px 0 8px}
+.lb{display:flex;flex-direction:column;gap:6px}
+.lb .row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:12px;background:var(--card);border:1px solid rgba(255,246,220,.1);font-size:14.5px}
+.lb .row.me{border-color:var(--gold);background:rgba(244,196,48,.14)}
+.lb .rk{width:26px;text-align:center;font-weight:800;color:var(--gold)}
+.lb .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb .dt{font-size:11px;color:rgba(255,246,220,.5)}
+.lb .pt{font-weight:800;color:var(--gold);font-size:16px}
+.lb .note{font-size:12.5px;color:rgba(255,246,220,.6);padding:8px 2px;line-height:1.45}
+.modal{position:fixed;inset:0;z-index:8;background:rgba(10,3,5,.78);backdrop-filter:blur(6px);display:none;align-items:flex-end;justify-content:center}
+.modal.on{display:flex}
+.sheet{width:100%;max-width:520px;max-height:82vh;overflow:auto;background:linear-gradient(180deg,#3a0d14,#1a070b);border:1px solid var(--line);border-radius:22px 22px 0 0;padding:18px 16px max(18px,env(safe-area-inset-bottom));animation:fadeUp .35s}
+.sheet .btn{margin-top:12px}
+.sheet p{font-size:14px;line-height:1.55;color:rgba(255,246,220,.85);margin:6px 0}
+#btnInstall{display:none}
+@media (max-height:720px){
+  .qhint{display:none}.qtext{font-size:17px}.qcard{padding:11px 14px;margin-bottom:8px}
+  .opt{padding:7px 12px;font-size:14.5px}.opt .let{width:28px;height:28px}.opts{gap:6px}
+  .hearts{font-size:20px}.icon-btn{width:36px;height:36px}.mini img{width:26px;height:30px}.score b{font-size:19px}
+  .btn{padding:13px 20px;font-size:16px}.tnum{margin:-8px 0 4px}.timer{margin-bottom:10px}
+  #start .logo-wrap{width:130px;height:150px}h1.title{font-size:30px}
+}
+</style>
+</head>
+<body>
+<div class="batik"></div><div class="glow"></div><div class="particles" id="particles"></div>
+<div class="flash" id="flash"></div>
+<canvas id="confetti"></canvas>
+<div class="modal" id="modal"><div class="sheet"><div class="board"><h4>🏆 Peringkat di HP ini</h4><div class="lb" id="lb1"></div></div><button class="btn" id="btnClose">TUTUP</button></div></div>
+<div class="modal" id="iosModal"><div class="sheet"><div class="board"><h4>📲 Pasang di iPhone</h4>
+<p>1. Buka halaman ini di <b>Safari</b>.</p><p>2. Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</p><p>3. Pilih <b>Tambah ke Layar Utama</b>, lalu <b>Tambah</b>.</p><p>Ikon logo Bojonegoro akan muncul di layar HP-mu.</p></div><button class="btn" id="btnIosClose">MENGERTI</button></div></div>
+
+<div class="app">
+  <!-- START -->
+  <section class="screen on" id="start">
+    <div class="logo-wrap"><img src="logo.png" alt="Logo Kabupaten Bojonegoro"></div>
+    <div class="eyebrow">Kabupaten Bojonegoro</div>
+    <h1 class="title">Kuis Desa</h1>
+    <div class="motto">Jer Karta Raharja Mawa Karya</div>
+    <div class="rules">
+      <div class="rule"><b>❤️ 3</b>nyawa per sesi</div>
+      <div class="rule"><b>⏳ ∞</b>waktu tanpa batas</div>
+      <div class="rule"><b>∞</b>soal tanpa batas</div>
+    </div>
+    <p style="font-size:12.5px;color:rgba(255,246,220,.7);line-height:1.5;margin-bottom:6px">
+      Tebak kecamatan dari tiap desa. Ada desa yang namanya muncul di lebih dari satu kecamatan, jadi
+      <b style="color:var(--gold)">pilih semua jawaban yang benar</b>. Kurang satu saja tetap dihitung salah.</p>
+    <div class="namebox"><label for="pname">Nama</label><input id="pname" maxlength="20" placeholder="Nama panggilanmu" autocomplete="nickname"></div>
+    <div class="best" id="bestStart"></div>
+    <button class="btn pulse" id="btnStart">MULAI ▶</button>
+    <div class="duo"><button class="btn ghost" id="btnBoard">🏆 Peringkat</button>
+    <button class="btn ghost" id="btnMusic0">🎵 Gamelan: Nyala</button></div>
+    <button class="btn ghost" id="btnInstall">📲 Pasang di HP</button>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="game">
+    <div class="bar">
+      <div class="mini"><img src="logo.png" alt=""><div class="score">Skor<b id="sc">0</b></div></div>
+      <div class="hearts" id="hearts"><span>❤️</span><span>❤️</span><span>❤️</span></div>
+      <button class="icon-btn" id="btnMusic" title="Musik">🎵</button>
+    </div>
+    <div class="qcard">
+      <div class="qno" id="qno">Soal 1</div>
+      <div class="qtext" id="qtext"></div>
+      <div class="qhint">Pilih semua jawaban yang benar, lalu tekan JAWAB.</div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="actions">
+      <div class="feedback" id="fb"></div>
+      <button class="btn" id="btnGo" disabled>JAWAB</button>
+    </div>
+  </section>
+
+  <!-- OVER -->
+  <section class="screen" id="over">
+    <div class="logo-wrap"><img src="logo.png" alt=""></div>
+    <div class="eyebrow">Sesi Selesai</div>
+    <div class="big" id="finalScore">0</div>
+    <div class="verdict" id="verdict"></div>
+    <div id="nb"></div>
+    <div class="best" id="bestOver"></div>
+    <div class="over-actions">
+      <button class="btn pulse" id="btnAgain">MAIN LAGI ↻</button>
+    </div>
+    <div class="board"><h4>🏆 Peringkat di HP ini</h4><div class="lb" id="lb2"></div></div>
+    <div class="review" id="review"></div>
+  </section>
+</div>
+
+<script>
+/* ================= DATA ================= */
+const RAW = "Balen:Balenrejo,Bulaklo,Bulu,Kabunan,Kedungbondo,Kedungdowo,Kemamang,Kenep,Lengkong,Margomulyo,Mayangkawis,Mulyoagung,Mulyorejo,Ngadiluhur,Penganten,Pilanggede,Pohbogo,Prambatan,Sarisejo,Sekaran,Sidobandung,Sobontoro,Swaloh\nBaureno:Banjaran,Banjaranyar,Baureno,Blongsong,Bumiayu,Drajat,Gajah,Gunungsari,Kalisari,Karangdayu,Kauman,Kedungrejo,Lebaksari,Ngemplak,Pasinan,Pomahan,Pucangarum,Selorejo,Sembunglor,Sraturejo,Sumuragung,Tanggungan,Tlogoagung,Trojalu,Tulungagung\nBojonegoro:*Banjarejo,Campurejo,*Jetak,*Kadipaten,Kalirejo,*Karang Pacar,Kauman,*Kepatihan,*Klangon,*Ledok Kulon,*Ledok Wetan,*Mojokampung,Mulyoagung,*Ngrowo,Pacul,Semanding,Sukorejo,*Sumbang\nBubulan:Bubulan,Cancung,Clebung,Ngorogunung,Sumberbendo\nDander:Dander,Growok,Jatiblimbing,Karangsono,Kunci,Mojoranu,Ngablak,Ngraseh,Ngulanan,Ngumpakdalem,Ngunut,Sendangrejo,Sumberagung,Sumberarum,Sumbertlaseh,Sumodikaran\nGayam:Begadon,Beged,Bonorejo,Brabowan,Cengungklung,Gayam,Katur,Manukan,Mojodelik,Ngraho,Ringintunggal,Sudu\nGondang:Gondang,Jari,Krondonan,Pajeng,Pragelan,Sambongrejo,Senganten\nKalitidu:Brenggolo,Grebegan,Kalitidu,Leran,Mayanggeneng,Mayangrejo,Mlaten,Mojo,Mojosari,Ngringinrejo,Ngujo,Panjunan,Pilangsari,Pungpungan,Sukoharjo,Sumengko,Talok,Wotanngare\nKanor:Bakung,Bungur,Cangakan,Caruban,Gedongarum,Kabalan,Kanor,Kedungprimpen,Nglarangan,Palembon,Pesen,Pilang,Piyak,Prigi,Samberan,Sarangan,Sedeng,Semambung,Simbatan,Simorejo,Sroyo,Sumberwangi,Tambahrejo,Tejo,Temu\nKapas:Bakalan,Bangilan,Bendo,Bogo,Kalianyar,Kapas,Kedaton,Klampok,Kumpulrejo,Mojodeso,Ngampel,Padang Mentoyo,Plesungan,Sambiroto,Sembung,Semenpinggir,Sukowati,Tanjungharjo,Tapelan,Tikusan,Wedi\nKasiman:Batokan,Besah,Betet,Kasiman,Ngaglik,Sambeng,Sekaran,Sidomukti,Tambakmerak,Tembeling\nKedewan:Beji,Hargomulyo,Kawengan,Kedewan,Wonocolo\nKedungadem:Babad,Balongcabe,Dayukidul,Drokilo,Duwel,Geger,Jamberejo,Kedungadem,Kedungrejo,Kendung,Kepohkidul,Kesongo,Megale,Mlideg,Mojorejo,Ngrandu,Panjang,Pejok,Sidomulyo,Sidorejo,Tlogoagung,Tondomulo,Tumbrasanom\nKepohbaru:Balongdowo,Bayemgede,Betet,Brangkal,Bumirejo,Cengkir,Jipo,Karangan,Kepoh,Krangkong,Mojosari,Mudung,Nglumber,Ngranggonanyar,Pejok,Pohwates,Sidomukti,Simorejo,Sugihwaras,Sumberagung,Sumbergede,Sumberoto,Tlogorejo,Turigede,Woro\nMalo:Banaran,Dukohlor,Kacangan,Kedungrejo,Kemiri,Ketileng,Kliteh,Malo,Ngujung,Petak,Rendeng,Semlaran,Sudah,Sukorejo,Sumberejo,Tambakromo,Tanggir,Tinawun,Trembes,Tulungagung\nMargomulyo:Geneng,Kalangan,Margomulyo,Meduri,Ngelo,Sumberejo\nNgambon:Bondol,Karangmangu,Ngambon,Nglamping,Sengon\nNgasem:Bandungrejo,Bareng,Butoh,Dukoh Kidul,Jampet,Jelu,Kolong,Mediyunan,Ngadiluwih,Ngantru,Ngasem,Sambong,Sendangharjo,Setren,Tengger,Trenggulunan,Wadang\nNgraho:Bancer,Blimbinggede,Jumok,Kalirejo,Klempun,Luwihaji,Mojorejo,Nganti,Ngraho,Pandan,Payaman,Sugihwaras,Sumberagung,Sumberarum,Tanggungan,Tapelan\nPadangan:Banjarejo,Cendono,Dengok,Kebonagung,Kendung,Kuncan,Ngasiman,Ngeper,Ngradin,Nguken,Padangan,Prangi,Purworejo,Sidorejo,Sonorejo,Tebon\nPurwosari:Donan,Gapluk,Kaliombo,Kuniran,Ngrejeng,Pelem,Pojok,Punggur,Purwosari,Sedahkidul,Tinumpuk,Tlatah\nSekar:Bareng,Bobol,Deling,Klino,Miyono,Sekar\nSugihwaras:Alasgung,Balongrejo,Bareng,Bulu,Drenges,Genjor,Glagahan,Glagahwangi,Jatitengah,Kedungdowo,Nglajang,Panemon,Panunggalan,Siwalan,Sugihwaras,Trate,Wedoro\nSukosewu:Duyungan,Jumput,Kalicilik,Klepek,Pacing,Purwoasri,Semawot,Semen Kidul,Sidodadi,Sidorejo,Sitiaji,Sukosewu,Sumberjo Kidul,Tegalkodo\nSumberejo:Banjarjo,Bogangin,Butoh,Deru,Jatigede,Karangdinoyo,Karangdowo,Kayulemah,Kedungrejo,Margoagung,Mejuwet,Mlinjeng,Ngampal,Pejambon,Pekuwon,Prayungan,Sambongrejo,Sendangagung,Sumberejo,Sumberharjo,Sumuragung,Talun,Teleng,Tlogohaji,Tulungrejo,Wotan\nTambakrejo:Bakalan,Dolokgede,Gading,Gamongan,Jatimulyo,Jawik,Kacangan,Kalisumber,Malingmati,Mulyorejo,Napis,Ngrancang,Pengkol,Sendangrejo,Sukorejo,Tambakrejo,Tanjung,Turi\nTemayang:Bakulan,Belun,Buntalan,Jono,Kedungsari,Kedungsumber,Ngujung,Pancur,Pandantoyo,Papringan,Soko,Temayang\nTrucuk:Banjarsari,Guyangan,Kandangan,Kanten,Mori,Padang,Pagerwesi,Sranak,Sumbangtimun,Sumberejo,Trucuk,Tulungrejo";
+const KEC = [];               // nama kecamatan
+const MAP = {};               // nama desa -> {kec:[...], kel:bool, desa:bool}
+RAW.split("\n").forEach(line=>{
+  if(!line.trim()) return;
+  const [kec, names] = line.split(":");
+  KEC.push(kec);
+  names.split(",").forEach(n=>{
+    const kel = n.startsWith("*"); const nm = n.replace("*","");
+    const e = MAP[nm] || (MAP[nm] = {kec:[], kel:false, desa:false});
+    e.kec.push(kec); if(kel) e.kel = true; else e.desa = true;
+  });
+});
+const NAMES = Object.keys(MAP);
+const MULTI = NAMES.filter(n=>MAP[n].kec.length>1);
+const SINGLE = NAMES.filter(n=>MAP[n].kec.length===1);
+
+/* ================= UTIL ================= */
+const $ = id => document.getElementById(id);
+const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const store = {
+  get(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+};
+const LETTERS = ["a","b","c","d","e"];
+const TIME = 20;
+
+/* particles */
+(()=>{ const p=$("particles"); for(let i=0;i<22;i++){ const s=document.createElement("i");
+  s.style.left=Math.random()*100+"%"; s.style.animationDuration=(8+Math.random()*10)+"s";
+  s.style.animationDelay=(-Math.random()*15)+"s"; const z=2+Math.random()*4; s.style.width=s.style.height=z+"px"; p.appendChild(s);} })();
+
+/* ================= GAMELAN (Web Audio) ================= */
+const Gam = (()=>{
+  let ctx=null, master=null, musicGain=null, sfxGain=null, timer=null, step=0, nextT=0, on=true;
+  // tangga nada pelog (perkiraan), oktaf menengah
+  const P = {1:293.7, 2:314.0, 3:349.5, 4:392.0, 5:440.0, 6:466.0, 7:523.0};
+  const f = (n,o=0)=>P[n]*Math.pow(2,o);
+  // balungan 32 ketukan (gaya lancaran sederhana), 0 = pin (diam)
+  const BAL = [3,5,3,2, 3,5,6,5, 6,5,3,2, 1,2,3,5, 3,5,3,2, 3,5,6,5, 7,6,5,3, 2,1,2,3];
+  const BPM = 92, SPB = 60/BPM;
+
+  function init(){
+    if(ctx) return;
+    ctx = new (window.AudioContext||window.webkitAudioContext)();
+    master = ctx.createGain(); master.gain.value = .9; master.connect(ctx.destination);
+    // reverb sederhana (feedback delay) untuk suasana pendopo
+    const dl = ctx.createDelay(); dl.delayTime.value=.23; const fbk=ctx.createGain(); fbk.gain.value=.32;
+    const lp = ctx.createBiquadFilter(); lp.type="lowpass"; lp.frequency.value=2200;
+    dl.connect(lp); lp.connect(fbk); fbk.connect(dl); lp.connect(master);
+    musicGain = ctx.createGain(); musicGain.gain.value = .32; musicGain.connect(master); musicGain.connect(dl);
+    sfxGain = ctx.createGain(); sfxGain.gain.value = .8; sfxGain.connect(master);
+  }
+  // logam: beberapa parsial inharmonis dengan peluruhan eksponensial
+  function metal(dest, t, freq, dur, vol, parts){
+    parts.forEach(([ratio, amp, decay])=>{
+      const o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="sine"; o.frequency.value=freq*ratio;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol*amp,t+.004);
+      g.gain.exponentialRampToValueAtTime(.0001,t+dur*decay);
+      o.connect(g); g.connect(dest); o.start(t); o.stop(t+dur*decay+.05);
+    });
+  }
+  const saron  = (d,t,fr,v=.5)=>metal(d,t,fr,1.4,v,[[1,1,1],[2.76,.35,.45],[5.4,.12,.25]]);
+  const bonang = (d,t,fr,v=.35)=>metal(d,t,fr,.9,v,[[1,1,1],[1.5,.25,.6],[2.0,.3,.5],[3.02,.1,.3]]);
+  const peking = (d,t,fr,v=.22)=>metal(d,t,fr,.6,v,[[1,1,1],[2.76,.3,.4]]);
+  function gong(d,t,fr=73,v=.9){
+    [[fr,1],[fr*1.006,.8],[fr*2.01,.25],[fr*2.98,.08]].forEach(([q,a])=>{
+      const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sine"; o.frequency.value=q;
+      g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v*a,t+.03); g.gain.exponentialRampToValueAtTime(.0001,t+6);
+      o.connect(g); g.connect(d); o.start(t); o.stop(t+6.1);
+    });
+  }
+  const kenong = (d,t,fr)=>metal(d,t,fr,1.8,.3,[[1,1,1],[1.003,.8,1],[2.4,.2,.4]]);
+  function kendang(d,t,low){
+    const o=ctx.createOscillator(),g=ctx.createGain(); o.type="sine";
+    o.frequency.setValueAtTime(low?150:260,t); o.frequency.exponentialRampToValueAtTime(low?70:180,t+.12);
+    g.gain.setValueAtTime(low?.55:.3,t); g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+    o.connect(g); g.connect(d); o.start(t); o.stop(t+.25);
+  }
+  function schedule(){
+    while(nextT < ctx.currentTime + .25){
+      const i = step % BAL.length, n = BAL[i], t = nextT;
+      if(n) saron(musicGain,t,f(n));
+      // peking: menggandakan balungan satu oktaf di atas
+      if(n){ peking(musicGain,t,f(n,1)); peking(musicGain,t+SPB/2,f(n,1),.16); }
+      // bonang: pola mipil (antara nada sekarang dan berikutnya)
+      const nx = BAL[(i+1)%BAL.length]||n;
+      bonang(musicGain,t+SPB/4,f(n));
+      bonang(musicGain,t+SPB*3/4,f(nx));
+      // kendang
+      if(i%2===0) kendang(musicGain,t,true); else kendang(musicGain,t+SPB/2,false);
+      if(i%4===1) kendang(musicGain,t+SPB*3/4,false);
+      // kenong & kempul & gong
+      if(i%4===3) kenong(musicGain,t,f(n,-1));
+      if(i%8===5) metal(musicGain,t,f(n,-2),2.5,.35,[[1,1,1],[1.004,.7,1]]);
+      if(i===BAL.length-1) gong(musicGain,t);
+      nextT += SPB; step++;
+    }
+  }
+  function start(){ init(); if(ctx.state==="suspended") ctx.resume(); if(!on||timer) return;
+    nextT = ctx.currentTime+.1; step=0; gong(musicGain,nextT); timer=setInterval(schedule,60); }
+  function stop(){ if(timer){ clearInterval(timer); timer=null; } }
+  function toggle(){ on=!on; if(on) start(); else stop(); return on; }
+  function sfx(kind){
+    init(); if(ctx.state==="suspended") ctx.resume(); const t=ctx.currentTime+.01;
+    if(kind==="tap") peking(sfxGain,t,f(5,1),.18);
+    if(kind==="ok"){ bonang(sfxGain,t,f(3,1),.5); bonang(sfxGain,t+.11,f(5,1),.5); saron(sfxGain,t+.22,f(1,2),.45); }
+    if(kind==="no"){ gong(sfxGain,t,62,.9); metal(sfxGain,t,f(2,-1),1,.4,[[1,1,1],[1.07,.8,1]]); }
+    if(kind==="tick") peking(sfxGain,t,f(7,1),.12);
+    if(kind==="over"){ [5,3,2,1].forEach((n,k)=>saron(sfxGain,t+k*.32,f(n),.5)); gong(sfxGain,t+1.3,65,1); }
+    if(kind==="start"){ [1,2,3,5,6].forEach((n,k)=>bonang(sfxGain,t+k*.09,f(n,1),.35)); }
+  }
+  return {start, stop, toggle, sfx, get on(){return on;}};
+})();
+
+/* ================= GAME ================= */
+let score=0, lives=3, qn=0, cur=null, selected=new Set(), answered=false, tLeft=TIME, tInt=null, poolS=[], poolM=[], mistakes=[];
+
+function setMusicLabel(){ $("btnMusic0").textContent = "🎵 Gamelan: "+(Gam.on?"Nyala":"Mati"); $("btnMusic").style.opacity = Gam.on?1:.4; }
+$("btnMusic0").onclick = ()=>{ Gam.toggle(); setMusicLabel(); };
+$("btnMusic").onclick  = ()=>{ Gam.toggle(); setMusicLabel(); };
+
+function showBest(){ const b = +(store.get("kuisdesa_best")||0);
+  $("bestStart").textContent = b ? "🏆 Rekor terbaik: "+b+" benar" : ""; return b; }
+showBest();
+
+function show(id){ document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on")); $(id).classList.add("on"); }
+
+function newGame(){
+  score=0; lives=3; qn=0; mistakes=[];
+  poolS = shuffle(SINGLE.slice()); poolM = shuffle(MULTI.slice());
+  $("sc").textContent="0";
+  document.querySelectorAll("#hearts span").forEach(h=>h.classList.remove("lost","pop"));
+  show("game"); Gam.sfx("start"); Gam.start(); nextQ();
+}
+
+function pickName(){
+  // ±25% soal berjawaban ganda; tiap nama tidak muncul ulang sampai daftar habis
+  if(!poolS.length) poolS = shuffle(SINGLE.slice());
+  if(!poolM.length) poolM = shuffle(MULTI.slice());
+  return (Math.random()<.25 ? poolM : poolS).pop();
+}
+
+function nextQ(){
+  qn++; answered=false; selected.clear();
+  const name = pickName(), e = MAP[name];
+  const wrong = shuffle(KEC.filter(k=>!e.kec.includes(k))).slice(0, 5-e.kec.length);
+  const options = shuffle(e.kec.concat(wrong));
+  const label = e.kel && e.desa ? "Desa/Kelurahan" : e.kel ? "Kelurahan" : "Desa";
+  cur = {name, label, correct:new Set(e.kec), options};
+  $("qno").textContent = "Soal "+qn;
+  $("qtext").innerHTML = label+" <em>"+name+"</em> merupakan "+label.toLowerCase()+" di Kecamatan?";
+  const box=$("opts"); box.innerHTML="";
+  options.forEach((k,i)=>{
+    const d=document.createElement("div"); d.className="opt"; d.style.animationDelay=(i*70)+"ms";
+    d.innerHTML='<span class="let">'+LETTERS[i]+'</span><span>Kecamatan '+k+'</span><span class="chk"></span>';
+    d.onclick=()=>{ if(answered) return; Gam.sfx("tap");
+      if(selected.has(k)){ selected.delete(k); d.classList.remove("sel"); } else { selected.add(k); d.classList.add("sel"); }
+      $("btnGo").disabled = selected.size===0; };
+    d.dataset.k=k; box.appendChild(d);
+  });
+  $("fb").textContent=""; $("fb").className="feedback";
+  $("btnGo").textContent="JAWAB"; $("btnGo").disabled=true;
+  startTimer();
+}
+
+function startTimer(){ return;
+
+  clearInterval(tInt); tLeft=TIME; const bar=$("tbar"); const t0=performance.now();
+  bar.style.transition="none"; bar.style.transform="scaleX(1)"; bar.style.backgroundPosition="0% 0";
+  requestAnimationFrame(()=>{ bar.style.transition="transform "+TIME+"s linear, background-position "+TIME+"s linear";
+    bar.style.transform="scaleX(0)"; bar.style.backgroundPosition="100% 0"; });
+  $("tnum").textContent=TIME+" dtk"; $("tnum").classList.remove("hot");
+  tInt=setInterval(()=>{
+    const left = Math.max(0, TIME - Math.floor((performance.now()-t0)/1000));
+    if(left!==tLeft){ tLeft=left; $("tnum").textContent=left+" dtk";
+      if(left<=5 && left>0){ $("tnum").classList.add("hot"); Gam.sfx("tick"); } }
+    if(left<=0){ clearInterval(tInt); judge(true); }
+  },100);
+}
+function freezeTimer(){ return;
+
+  clearInterval(tInt); const bar=$("tbar"); const cs=getComputedStyle(bar).transform;
+  const bp=getComputedStyle(bar).backgroundPosition;
+  bar.style.transition="none"; bar.style.transform=cs; bar.style.backgroundPosition=bp; $("tnum").classList.remove("hot");
+}
+
+function judge(timeout){
+  if(answered) return; answered=true; freezeTimer();
+  const c=cur.correct;
+  const ok = !timeout && selected.size===c.size && [...selected].every(k=>c.has(k));
+  document.querySelectorAll("#opts .opt").forEach(d=>{
+    const k=d.dataset.k, isC=c.has(k), isS=selected.has(k);
+    d.classList.remove("sel");
+    if(isC && isS) d.classList.add("good");
+    else if(isC) d.classList.add("good","miss");
+    else if(isS) d.classList.add("bad");
+  });
+  const fl=$("flash"); fl.className="flash"; void fl.offsetWidth;
+  if(ok){
+    score++; $("sc").textContent=score; Gam.sfx("ok"); fl.classList.add("ok");
+    $("fb").textContent = ["Mantap! ✨","Benar! 🎉","Hebat! 👏","Sip, tepat! ✅"][Math.random()*4|0];
+    $("fb").className="feedback ok";
+  } else {
+    lives--; Gam.sfx("no"); fl.classList.add("no");
+    const h=document.querySelectorAll("#hearts span")[lives]; if(h){ h.classList.add("lost","pop"); }
+    const ans=[...c].map(k=>"Kec. "+k).join(" & ");
+    let why = timeout ? "⏰ Waktu habis!" : (selected.size<c.size && [...selected].every(k=>c.has(k))) ? "Kurang lengkap!" : "Salah!";
+    $("fb").textContent = why+" Jawaban: "+ans; $("fb").className="feedback no";
+    mistakes.push({q:cur.label+" "+cur.name, ans, you: timeout?"(waktu habis)":[...selected].map(k=>"Kec. "+k).join(", ")});
+  }
+  $("btnGo").disabled=false;
+  $("btnGo").textContent = lives<=0 ? "LIHAT HASIL" : "LANJUT ▶";
+}
+
+$("btnGo").onclick=()=>{
+  if(!answered){ judge(false); return; }
+  if(lives<=0) gameOver(); else nextQ();
+};
+$("btnStart").onclick=()=>{ Board.saveName(); newGame(); };
+$("btnBoard").onclick=()=>{ Board.render(); $("modal").classList.add("on"); };
+$("btnClose").onclick=()=>$("modal").classList.remove("on");
+$("btnIosClose").onclick=()=>$("iosModal").classList.remove("on");
+["modal","iosModal"].forEach(id=>$(id).onclick=e=>{ if(e.target.id===id) $(id).classList.remove("on"); });
+$("btnAgain").onclick=newGame;
+
+function gameOver(){
+  Gam.sfx("over");
+  const prev=showBest(); const isNew = score>prev;
+  if(isNew) store.set("kuisdesa_best", score);
+  $("finalScore").textContent=score;
+  $("verdict").textContent = score>=30?"Sesepuh Bojonegoro! 👑":score>=20?"Hafal luar kepala! 🌟":score>=10?"Paham betul wilayahnya 👍":score>=5?"Lumayan, ayo lagi! 💪":"Ayo kenali desa-desa Bojonegoro! 🗺️";
+  $("nb").innerHTML = isNew && score>0 ? '<span class="newbest">REKOR BARU!</span>' : "";
+  const b = Math.max(prev,score); $("bestOver").textContent = "🏆 Rekor terbaik: "+b+" benar";
+  showBest();
+  $("review").innerHTML = mistakes.length ? "<h4>Pembahasan</h4>"+mistakes.map(m=>
+    '<div class="rv"><b>'+m.q+'</b><br><span class="ans">✔ '+m.ans+'</span><br><span class="you">✘ Jawabanmu: '+(m.you||"-")+'</span></div>').join("") : "";
+  Board.add(score);
+  show("over");
+  if(score>0) confetti();
+}
+
+/* ================= CONFETTI ================= */
+function confetti(){
+  const cv=$("confetti"), x=cv.getContext("2d"); cv.width=innerWidth*devicePixelRatio; cv.height=innerHeight*devicePixelRatio;
+  x.scale(devicePixelRatio,devicePixelRatio);
+  const cols=["#f4c430","#d4141c","#ffffff","#14a85a","#ffe48a"];
+  const P=Array.from({length:140},()=>({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*12-4,
+    r:Math.random()*6+3,c:cols[Math.random()*5|0],a:Math.random()*6,va:(Math.random()-.5)*.3}));
+  let fr=0; (function loop(){ x.clearRect(0,0,innerWidth,innerHeight);
+    P.forEach(p=>{p.vy+=.25;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);
+      x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore();});
+    if(++fr<200) requestAnimationFrame(loop); else x.clearRect(0,0,innerWidth,innerHeight); })();
+}
+/* ================= PERINGKAT LOKAL (per HP) ================= */
+const Board = (()=>{
+  const KEY="kuisdesa_lb", nameEl=$("pname");
+  const clean = s => String(s||"").replace(/\s+/g," ").trim().slice(0,20);
+  nameEl.value = store.get("kuisdesa_name") || "";
+  let lastId=null;
+  const load=()=>{ try{ const a=JSON.parse(store.get(KEY)||"[]"); return Array.isArray(a)?a:[]; }catch(e){ return []; } };
+  function saveName(){ store.set("kuisdesa_name", clean(nameEl.value)); }
+  function add(score){
+    if(score<=0) { render(); return; }
+    const list=load(); lastId=Date.now()+"-"+Math.random().toString(36).slice(2,6);
+    const d=new Date(); const tgl=d.getDate()+"/"+(d.getMonth()+1)+"/"+String(d.getFullYear()).slice(2);
+    list.push({id:lastId,name:clean(nameEl.value)||"Pemain",score,tgl});
+    list.sort((a,b)=>b.score-a.score); store.set(KEY, JSON.stringify(list.slice(0,10))); render();
+  }
+  function render(){
+    const list=load();
+    [$("lb1"),$("lb2")].forEach(box=>{
+      box.textContent="";
+      if(!list.length){ const n=document.createElement("div"); n.className="note"; n.textContent="Belum ada skor di HP ini. Ayo main!"; box.appendChild(n); return; }
+      list.forEach((r,i)=>{
+        const row=document.createElement("div"); row.className="row"+(r.id===lastId?" me":"");
+        const rk=document.createElement("span"); rk.className="rk"; rk.textContent=i===0?"🥇":i===1?"🥈":i===2?"🥉":String(i+1);
+        const nm=document.createElement("span"); nm.className="nm"; nm.textContent=clean(r.name)||"Pemain";
+        const dt=document.createElement("span"); dt.className="dt"; dt.textContent=r.tgl||"";
+        const pt=document.createElement("span"); pt.className="pt"; pt.textContent=String(Number(r.score)||0);
+        row.append(rk,nm,dt,pt); box.appendChild(row);
+      });
+    });
+  }
+  render();
+  return {add, render, saveName};
+})();
+
+/* ================= PASANG DI HP (PWA) ================= */
+(()=>{
+  const btn=$("btnInstall"); let deferred=null;
+  const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(standalone) return;
+  if(isIOS){ btn.style.display="block"; btn.onclick=()=>$("iosModal").classList.add("on"); }
+  window.addEventListener("beforeinstallprompt",e=>{ e.preventDefault(); deferred=e; btn.style.display="block";
+    btn.onclick=async()=>{ deferred.prompt(); try{ await deferred.userChoice; }catch(_){} deferred=null; btn.style.display="none"; }; });
+  window.addEventListener("appinstalled",()=>{ btn.style.display="none"; });
+  if("serviceWorker" in navigator && location.protocol==="https:"){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+})();
+
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) Gam.stop(); else if(Gam.on && $("start").classList.contains("on")===false) Gam.start(); });
+</script>
+</body>
+</html>
